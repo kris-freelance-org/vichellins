@@ -1,11 +1,13 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { defaultPageContent, type PageKey, type PageContent } from "./page-content";
 import { mergePageContent } from "./page-content-validation";
-import { supabaseConfigured } from "./supabase/env";
-import { createClient } from "./supabase/server";
+import { supabaseConfigured, supabaseEnv } from "./supabase/env";
+
+export const SITE_CONTENT_TAG = "site-content";
 
 export async function loadSitePage(supabase: SupabaseClient, key: PageKey): Promise<PageContent> {
   const { data, error } = await supabase.from("site_settings").select("value").eq("key", `page:${key}`).maybeSingle();
@@ -27,9 +29,15 @@ export async function loadSitePage(supabase: SupabaseClient, key: PageKey): Prom
   return mergePageContent(key, defaults);
 }
 
+const getCachedSitePage = unstable_cache(async (key: PageKey): Promise<PageContent> => {
+  const { url, anonKey } = supabaseEnv();
+  const supabase = createSupabaseClient(url, anonKey, { auth: { persistSession: false } });
+  return loadSitePage(supabase, key);
+}, ["public-site-page"], { tags: [SITE_CONTENT_TAG] });
+
 export const getSitePage = cache(async (key: PageKey): Promise<PageContent> => {
   if (!supabaseConfigured) return defaultPageContent(key);
-  try { return await loadSitePage(await createClient(), key); }
+  try { return await getCachedSitePage(key); }
   catch { return defaultPageContent(key); }
 });
 

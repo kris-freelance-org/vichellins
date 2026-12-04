@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { CONTENT, requireStaff } from "@/lib/admin/auth";
 import { done, fail, friendlyError, type ActionState } from "@/lib/admin/errors";
 import { formString } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
+import { SITE_CONTENT_TAG } from "@/lib/site-content";
 
 export async function saveHomepageContent(_prev: ActionState, form: FormData): Promise<ActionState> {
   await requireStaff(CONTENT);
@@ -33,6 +34,7 @@ export async function saveHomepageContent(_prev: ActionState, form: FormData): P
 
   if (error) return fail(friendlyError(error));
 
+  updateTag(SITE_CONTENT_TAG);
   revalidatePath("/");
   revalidatePath("/admin/homepage");
   return done("Homepage content saved.");

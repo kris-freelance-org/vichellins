@@ -1,13 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { CONTENT, requireStaff } from "@/lib/admin/auth";
 import { fail, type ActionState } from "@/lib/admin/errors";
 import { uploadPageImage, removePageImage } from "@/lib/admin/page-images";
 import { isPageKey, pageDefinitions } from "@/lib/page-content";
 import { imageSlots, mergePageContent, validatePageContent } from "@/lib/page-content-validation";
-import { loadSitePage } from "@/lib/site-content";
+import { loadSitePage, SITE_CONTENT_TAG } from "@/lib/site-content";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveSitePage(_previous: ActionState, form: FormData): Promise<ActionState> {
@@ -54,6 +54,7 @@ export async function saveSitePage(_previous: ActionState, form: FormData): Prom
   const kept = new Set(imageSlots(key, content).map(slot => slot.url));
   await Promise.allSettled([...new Set(oldImages)].filter(url => !kept.has(url)).map(url => removePageImage(supabase, url, key)));
   const path = pageDefinitions[key].path;
+  updateTag(SITE_CONTENT_TAG);
   revalidatePath(path);
   if (key === "workspace") {
     revalidatePath("/workspace/book");

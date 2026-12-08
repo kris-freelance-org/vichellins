@@ -18,6 +18,7 @@ import {
 } from "@/lib/catalog";
 import { deliveryZones, store } from "@/lib/config";
 import { formatPrice, warrantyLabel } from "@/lib/format";
+import { getStoreContact } from "@/lib/store-contact";
 
 export async function generateStaticParams() {
   const products = await getAllProducts();
@@ -42,11 +43,12 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [brand, path, defs, related] = await Promise.all([
+  const [brand, path, defs, related, contact] = await Promise.all([
     getBrandById(product.brandId),
     getCategoryPath(product.categoryId),
     getSpecDefinitions(product.categoryId),
     getRelatedProducts(product),
+    getStoreContact(),
   ]);
   const kind = getProductKind(product);
   // Specs the shopper chooses as options (RAM, storage…) are shown in the buy box, not as a fixed row.
@@ -111,7 +113,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </div>
       </div>
 
-      <ProductPurchase product={product} kind={kind}>
+      <ProductPurchase product={product} kind={kind} whatsappNumber={contact.whatsapp}>
         <ul className="mt-8 space-y-2.5 border-t border-line pt-6">
           {product.highlights.map((h) => (
             <li key={h} className="flex gap-2.5 text-sm text-marine-900">

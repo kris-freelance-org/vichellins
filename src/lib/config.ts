@@ -53,6 +53,6 @@ export const paymentMethods = [
   },
 ] as const;
 
-export function whatsappLink(message: string) {
-  return `https://wa.me/${store.whatsapp}?text=${encodeURIComponent(message)}`;
+export function whatsappUrl(number: string, message: string) {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

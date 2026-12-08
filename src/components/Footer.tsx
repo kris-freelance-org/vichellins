@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getNavCategories } from "@/lib/catalog";
-import { store, whatsappLink } from "@/lib/config";
+import { store, whatsappUrl } from "@/lib/config";
+import { getStoreContact } from "@/lib/store-contact";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 
@@ -31,7 +32,7 @@ const companyColumn = {
 };
 
 export async function Footer() {
-  const topCategories = await getNavCategories();
+  const [topCategories, contact] = await Promise.all([getNavCategories(), getStoreContact()]);
   const columns = [
     {
       title: "Shop",
@@ -57,7 +58,7 @@ export async function Footer() {
               Message us about any product, ask if it&apos;s in stock, or just get advice. We reply fast.
             </p>
             <a
-              href={whatsappLink("Hello Vichellins Nation, I have a question about a product.")}
+              href={whatsappUrl(contact.whatsapp, "Hello Vichellins Nation, I have a question about a product.")}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-5 inline-flex min-h-12 items-center gap-5 rounded-xl bg-gold-400 px-6 text-sm font-semibold text-marine-900 transition-colors hover:bg-gold-300"

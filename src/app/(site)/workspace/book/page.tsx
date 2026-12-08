@@ -1,13 +1,14 @@
 import { getSitePage, sitePageMetadata } from "@/lib/site-content";
 import { formatPrice } from "@/lib/format";
 import Link from "next/link";
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
+import { getStoreContact } from "@/lib/store-contact";
 import { BookingForm } from "./BookingForm";
 
 export const generateMetadata = () => sitePageMetadata("booking");
 
 export default async function BookWorkspacePage() {
-  const [content, workspace] = await Promise.all([getSitePage("booking"), getSitePage("workspace")]);
+  const [content, workspace, contact] = await Promise.all([getSitePage("booking"), getSitePage("workspace"), getStoreContact()]);
   const v = content.values;
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
@@ -26,7 +27,7 @@ export default async function BookWorkspacePage() {
 
       <p className="mt-6 text-center text-xs text-muted">
         {v.help_text}{" "}
-        <a href={whatsappLink("Hi, I'd like to book the workspace for a few people.")} target="_blank" rel="noopener noreferrer" className="text-marine-700 underline">
+        <a href={whatsappUrl(contact.whatsapp, "Hi, I'd like to book the workspace for a few people.")} target="_blank" rel="noopener noreferrer" className="text-marine-700 underline">
           {v.help_button}
         </a>
         .

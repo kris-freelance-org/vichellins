@@ -1,9 +1,11 @@
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
+import { getStoreContact } from "@/lib/store-contact";
 
-export function WhatsAppFloat() {
+export async function WhatsAppFloat() {
+  const contact = await getStoreContact();
   return (
     <a
-      href={whatsappLink("Hello Vichellins Nation, I'd like to make an enquiry.")}
+      href={whatsappUrl(contact.whatsapp, "Hello Vichellins Nation, I'd like to make an enquiry.")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { addToCart } from "@/lib/cart-store";
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
 import { formatPrice, swatches } from "@/lib/format";
 import type { Product, ProductKind } from "@/lib/types";
 import { ProductVisual } from "./ProductVisual";
@@ -18,10 +18,12 @@ function matching(product: Product, selection: Record<string, string>) {
 export function ProductPurchase({
   product,
   kind,
+  whatsappNumber,
   children,
 }: {
   product: Product;
   kind: ProductKind;
+  whatsappNumber: string;
   children?: ReactNode;
 }) {
   const router = useRouter();
@@ -85,7 +87,8 @@ export function ProductPurchase({
     return true;
   }
 
-  const enquiry = whatsappLink(
+  const enquiry = whatsappUrl(
+    whatsappNumber,
     `Hello, I'm interested in the ${product.name}${label ? ` (${label})` : ""}. Is it available?`,
   );
 

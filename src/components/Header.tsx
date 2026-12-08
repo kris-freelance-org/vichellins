@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getNavCategories } from "@/lib/catalog";
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
+import { getStoreContact } from "@/lib/store-contact";
 import { CartBadge } from "./CartBadge";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -19,7 +20,7 @@ function SearchForm({ className = "", id = "site-search" }: { className?: string
 }
 
 export async function Header() {
-  const categories = await getNavCategories();
+  const [categories, contact] = await Promise.all([getNavCategories(), getStoreContact()]);
   return (
     <>
       <div className="bg-marine-700 text-white">
@@ -33,7 +34,7 @@ export async function Header() {
           <Logo className="h-10 w-auto rounded-md sm:h-11" />
           <SearchForm className="hidden max-w-xl flex-1 md:flex" />
           <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-5">
-            <a href={whatsappLink("Hello Vichellins Nation, I need help choosing a product.")} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-2.5 text-marine-900 xl:flex">
+            <a href={whatsappUrl(contact.whatsapp, "Hello Vichellins Nation, I need help choosing a product.")} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-2.5 text-marine-900 xl:flex">
               <Icon name="chat" className="h-6 w-6" />
               <span className="text-xs leading-relaxed"><span className="block text-muted">A little advice?</span><span className="font-semibold">Let’s talk tech</span></span>
             </a>

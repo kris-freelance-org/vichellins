@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { clearCart } from "@/lib/cart-store";
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/browser";
 
@@ -69,7 +69,7 @@ const TONE_CLASSES: Record<"gold" | "blue" | "green" | "red", string> = {
   red: "border-danger-200 bg-danger-50 text-danger-800",
 };
 
-export function OrderSuccessClient({ copy }: { copy: Record<string, string> }) {
+export function OrderSuccessClient({ copy, whatsappNumber }: { copy: Record<string, string>; whatsappNumber: string }) {
   return (
     <Suspense
       fallback={
@@ -78,12 +78,12 @@ export function OrderSuccessClient({ copy }: { copy: Record<string, string> }) {
         </div>
       }
     >
-      <SuccessContent copy={copy} />
+      <SuccessContent copy={copy} whatsappNumber={whatsappNumber} />
     </Suspense>
   );
 }
 
-function SuccessContent({ copy }: { copy: Record<string, string> }) {
+function SuccessContent({ copy, whatsappNumber }: { copy: Record<string, string>; whatsappNumber: string }) {
   const params = useSearchParams();
   const orderParam = params.get("order");
 
@@ -146,7 +146,7 @@ function SuccessContent({ copy }: { copy: Record<string, string> }) {
             : "We couldn't find your order details here. If you've already paid, please reach out on WhatsApp."}
         </p>
         <Link
-          href={whatsappLink(orderParam ? `Hi, I just placed order ${orderParam} and need to confirm.` : "Hi, I just placed an order and need help.")}
+          href={whatsappUrl(whatsappNumber, orderParam ? `Hi, I just placed order ${orderParam} and need to confirm.` : "Hi, I just placed an order and need help.")}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-flex h-12 items-center rounded-full bg-marine-700 px-7 text-sm font-semibold text-white hover:bg-marine-800"
@@ -163,7 +163,7 @@ function SuccessContent({ copy }: { copy: Record<string, string> }) {
         <h1 className="text-3xl font-semibold tracking-tight text-marine-900">{copy.not_found_title}</h1>
         <p className="mt-3 text-muted">{copy.not_found_body}</p>
         <Link
-          href={whatsappLink("Hi, I placed an order but can't track it.")}
+          href={whatsappUrl(whatsappNumber, "Hi, I placed an order but can't track it.")}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-flex h-12 items-center rounded-full bg-marine-700 px-7 text-sm font-semibold text-white hover:bg-marine-800"
@@ -241,7 +241,7 @@ function SuccessContent({ copy }: { copy: Record<string, string> }) {
           Continue shopping
         </Link>
         <Link
-          href={whatsappLink(`Hi, about my order ${order.order_number}.`)}
+          href={whatsappUrl(whatsappNumber, `Hi, about my order ${order.order_number}.`)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex h-12 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-marine-900 hover:border-marine-700"

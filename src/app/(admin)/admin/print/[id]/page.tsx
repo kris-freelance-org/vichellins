@@ -3,6 +3,7 @@ import { COMMERCE, requireStaff } from "@/lib/admin/auth";
 import { dateTime } from "@/lib/admin/util";
 import { store } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
+import { getStoreContact } from "@/lib/store-contact";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "./PrintButton";
 
@@ -15,11 +16,14 @@ export default async function PrintOrderPage({ params, searchParams }: PageProps
   const packing = query.type === "packing";
 
   const supabase = await createClient();
-  const { data: order } = await supabase
-    .from("orders")
-    .select("*, order_items(id, name, variant_label, sku, unit_price, qty, warranty_months, warranty_type)")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: order }, contact] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("*, order_items(id, name, variant_label, sku, unit_price, qty, warranty_months, warranty_type)")
+      .eq("id", id)
+      .maybeSingle(),
+    getStoreContact(),
+  ]);
   if (!order) notFound();
   const items = [...order.order_items].sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name));
 
@@ -34,7 +38,7 @@ export default async function PrintOrderPage({ params, searchParams }: PageProps
         <div>
           <h1 className="text-2xl font-bold">{store.name}</h1>
           <p>{store.location}</p>
-          <p>{store.phoneDisplay} · {store.email}</p>
+          <p>{contact.phone} · {contact.email}</p>
         </div>
         <div className="text-right">
           <p className="text-xl font-semibold">{packing ? "PACKING SLIP" : "INVOICE"}</p>

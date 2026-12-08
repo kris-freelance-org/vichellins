@@ -2,7 +2,8 @@ import { getSitePage, sitePageMetadata } from "@/lib/site-content";
 import { lines } from "@/lib/page-content";
 import { formatPrice } from "@/lib/format";
 import Link from "next/link";
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
+import { getStoreContact } from "@/lib/store-contact";
 
 export const generateMetadata = () => sitePageMetadata("booking-success");
 
@@ -24,7 +25,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps<"/w
   const query = await searchParams;
   const date = typeof query.date === "string" ? query.date : undefined;
   const name = typeof query.name === "string" ? query.name : "there";
-  const [content, workspace] = await Promise.all([getSitePage("booking-success"), getSitePage("workspace")]);
+  const [content, workspace, contact] = await Promise.all([getSitePage("booking-success"), getSitePage("workspace"), getStoreContact()]);
   const v = content.values;
 
   return (
@@ -48,7 +49,7 @@ export default async function BookingSuccessPage({ searchParams }: PageProps<"/w
           Back to workspace
         </Link>
         <a
-          href={whatsappLink(`Hi, I just booked the workspace${date ? ` for ${formatDate(date)}` : ""}. Just checking in.`)}
+          href={whatsappUrl(contact.whatsapp, `Hi, I just booked the workspace${date ? ` for ${formatDate(date)}` : ""}. Just checking in.`)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-12 items-center rounded-full bg-marine-700 px-6 text-sm font-semibold text-white hover:bg-marine-800"

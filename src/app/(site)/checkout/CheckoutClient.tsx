@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useCart, type CartItem } from "@/lib/cart-store";
-import { whatsappLink } from "@/lib/config";
+import { whatsappUrl } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/browser";
 
@@ -85,11 +85,13 @@ export function CheckoutClient({
   defaultMethods,
   bank,
   copy,
+  whatsappNumber,
 }: {
   zones: CheckoutZone[];
   defaultMethods: PaymentDefaults;
   bank: BankAccount;
   copy: Record<string, string>;
+  whatsappNumber: string;
 }) {
   const router = useRouter();
   const { items, subtotal } = useCart();
@@ -304,7 +306,7 @@ export function CheckoutClient({
             Transfer done
           </button>
           <Link
-            href={whatsappLink(`Hi, I just placed order ${placed.order_number} but I have a question before transferring.`)}
+            href={whatsappUrl(whatsappNumber, `Hi, I just placed order ${placed.order_number} but I have a question before transferring.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-12 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-marine-900 hover:border-marine-700"

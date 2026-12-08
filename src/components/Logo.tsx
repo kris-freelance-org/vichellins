@@ -26,8 +26,8 @@ export function Logo({
       <Image
         src="/vichellins-logo.png"
         alt={store.name}
-        width={1080}
-        height={369}
+        width={687}
+        height={245}
         preload
         className={className}
       />

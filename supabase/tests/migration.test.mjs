@@ -423,5 +423,33 @@ const firstSave = await q("update site_settings set value=$1::jsonb where key='p
 const staleSave = await q("update site_settings set value=$1::jsonb where key='page:workspace' and value=$2::jsonb returning key", [JSON.stringify({ ...pageContent, values: { ...pageContent.values, title: "Stale edit" } }), JSON.stringify(pageContent)]);
 check("page updates reject stale concurrent edits atomically", firstSave.length === 1 && staleSave.length === 0);
 
+console.log("\n-- storefront contact settings");
+await as("authenticated", OWNER);
+const contact = { whatsapp: "2348012345678", phone: "+234 801 234 5678", email: "shop@example.test" };
+await q("insert into settings (key,value) values ('store.contact',$1::jsonb) on conflict (key) do update set value=excluded.value", [JSON.stringify(contact)]);
+await q("insert into settings (key,value) values ('private.test','{}')");
+await as("anon");
+check("WhatsApp icon can read the number saved by the owner", (await q("select value from settings where key='store.contact'"))[0]?.value.whatsapp === contact.whatsapp);
+check("public contact reads do not expose private settings", (await q("select key from settings where key='private.test'")).length === 0);
+check("visitors cannot create contact settings", Boolean(await fails(() => q("insert into settings (key,value) values ('store.contact','{}')"))));
+for (const [label, user] of [["visitors", null], ["customers", CUSTOMER], ["editors", EDITOR]]) {
+  await as(user ? "authenticated" : "anon", user);
+  await q("update settings set value='{}' where key='store.contact'");
+  check(`${label} cannot change the store contact`, (await q("select value from settings where key='store.contact'"))[0]?.value.whatsapp === contact.whatsapp);
+}
+await as("postgres");
+const COMMERCE_STAFF = "00000000-0000-0000-0000-0000000000d4";
+await q("insert into auth.users values ($1)", [COMMERCE_STAFF]);
+await q("insert into staff (user_id,role) values ($1,'staff')", [COMMERCE_STAFF]);
+await q("delete from settings where key='store.contact'");
+await as("authenticated", COMMERCE_STAFF);
+await q("insert into settings (key,value) values ('store.contact',$1::jsonb)", [JSON.stringify(contact)]);
+const updatedContact = { ...contact, whatsapp: "2348098765432" };
+await q("insert into settings (key,value) values ('store.contact',$1::jsonb) on conflict (key) do update set value=excluded.value", [JSON.stringify(updatedContact)]);
+check("commerce staff can create and update contact settings", (await q("select value from settings where key='store.contact'"))[0]?.value.whatsapp === updatedContact.whatsapp);
+check("commerce staff cannot create unrelated settings", Boolean(await fails(() => q("insert into settings (key,value) values ('private.staff','{}')"))));
+await as("anon");
+check("shoppers see the updated WhatsApp number", (await q("select value from settings where key='store.contact'"))[0]?.value.whatsapp === updatedContact.whatsapp);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -37,11 +37,13 @@ const loadStoreContact = unstable_cache(
   async (): Promise<StoreContact> => {
     const { url, anonKey } = supabaseEnv();
     const supabase = createSupabaseClient(url, anonKey, { auth: { persistSession: false } });
-    const { data } = await supabase.from("settings").select("value").eq("key", SETTINGS_KEY).maybeSingle();
+    const { data, error } = await supabase.from("settings").select("value").eq("key", SETTINGS_KEY).maybeSingle();
+    if (error) throw new Error("Couldn't load store contact details.");
     return normalize(data?.value);
   },
-  ["store-contact"],
-  { tags: [STORE_CONTACT_TAG] },
+  // Discard fallback values cached before public contact reads were permitted.
+  ["store-contact-v2"],
+  { tags: [STORE_CONTACT_TAG], revalidate: 300 },
 );
 
 export const getStoreContact = cache(async (): Promise<StoreContact> => {

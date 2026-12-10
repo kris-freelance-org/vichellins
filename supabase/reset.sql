@@ -14,6 +14,8 @@
 begin;
 
 truncate table
+  whatsapp_outbox,
+  admin_notifications,
   analytics_events,
   inventory_movements,
   payments,

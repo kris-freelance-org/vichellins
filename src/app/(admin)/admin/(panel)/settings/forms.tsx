@@ -1,10 +1,40 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { PendingProvider, SubmitButton, useServerAction } from "@/components/admin/forms";
-import { inputClass, Notice } from "@/components/admin/ui";
+import { ActionForm, PendingProvider, SubmitButton, useServerAction } from "@/components/admin/forms";
+import { Field, inputClass, Notice } from "@/components/admin/ui";
 import { validateStoreContact, type ContactFields, type ContactField } from "@/lib/store-contact-validation";
-import { updateStoreContact } from "./actions";
+import { updateStoreContact, updateSocialLinks, updateDepositSettings, updateWhatsAppSettings } from "./actions";
+import { SOCIAL_PLATFORMS, type SocialLinks } from "@/lib/social-links";
+
+export function SocialLinksForm({ links }: { links: SocialLinks }) {
+  return <ActionForm action={updateSocialLinks} className="grid gap-5 sm:grid-cols-2">
+    {SOCIAL_PLATFORMS.map((p) => <Field key={p.key} label={p.label} htmlFor={`social-${p.key}`}>
+      <input id={`social-${p.key}`} name={p.key} type="url" maxLength={500} defaultValue={links[p.key]} placeholder={`https://${p.host}/your-profile`} className={inputClass} />
+    </Field>)}
+    <div className="col-span-full"><SubmitButton>Save social links</SubmitButton></div>
+  </ActionForm>;
+}
+
+export function DepositSettingsForm({ percent }: { percent: number }) {
+  return <ActionForm action={updateDepositSettings} className="grid max-w-md gap-4">
+    <Field label="Deposit percentage (%)" htmlFor="deposit-percent" hint="Applies to new online day-pass bookings. 100% means full payment upfront.">
+      <input id="deposit-percent" name="deposit_percent" type="number" min={1} max={100} required defaultValue={percent} className={inputClass} />
+    </Field>
+    <SubmitButton>Save deposit percentage</SubmitButton>
+  </ActionForm>;
+}
+
+export function WhatsAppSettingsForm({ enabled, phone }: { enabled: boolean; phone: string }) {
+  return <ActionForm action={updateWhatsAppSettings} className="grid max-w-xl gap-4">
+    <Field label="Admin WhatsApp recipient" htmlFor="notification-phone" hint="This private number receives alerts from the shared notification inbox.">
+      <input id="notification-phone" name="notification_phone" type="tel" defaultValue={phone} placeholder="+234 801 234 5678" className={inputClass} />
+    </Field>
+    <label className="flex items-start gap-3 text-sm"><input name="enabled" type="checkbox" defaultChecked={enabled} className="mt-1 h-4 w-4" /> Send admin alerts to this WhatsApp number</label>
+    <label className="flex items-start gap-3 text-sm"><input name="notification_consent" type="checkbox" className="mt-1 h-4 w-4" /> The recipient has agreed to receive booking and order notifications on WhatsApp.</label>
+    <SubmitButton>Save notification preferences</SubmitButton>
+  </ActionForm>;
+}
 
 const fields = [
   { name: "whatsapp", label: "WhatsApp number", description: "The number customers chat with when they tap a WhatsApp button.", placeholder: "+234 801 234 5678", hint: "Use 0801 234 5678 or +234 801 234 5678. We add the country code for Nigerian numbers.", type: "tel", autoComplete: "off" },

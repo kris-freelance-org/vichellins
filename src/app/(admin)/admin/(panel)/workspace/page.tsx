@@ -3,7 +3,7 @@ import { COMMERCE, requireStaff } from "@/lib/admin/auth";
 import { dateOnly } from "@/lib/admin/util";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { getSitePage } from "@/lib/site-content";
+import { lagosToday } from "@/lib/workspace-booking";
 import {
   AddMemberForm,
   CancelBookingButton,
@@ -22,6 +22,12 @@ type Booking = {
   booking_date: string;
   notes: string;
   created_at: string;
+  status: "pending" | "confirmed" | "cancelled" | "no_show";
+  total_amount: number;
+  deposit_amount: number;
+  payment_reference: string;
+  checked_in_at: string | null;
+  confirmed_at: string | null;
 };
 
 export const metadata = { title: "Workspace" };
@@ -48,13 +54,14 @@ type Member = {
   workspace_subscriptions: Sub[];
 };
 
-async function BookingRow({ booking }: { booking: Booking }) {
-  const { values } = await getSitePage("workspace");
-  const date = new Date(`${booking.booking_date}T00:00:00`);
+function BookingRow({ booking }: { booking: Booking }) {
+  const date = new Date(`${booking.booking_date}T12:00:00Z`);
   return (
     <tr>
       <td className={td}>
         <span className="font-medium text-marine-900">{booking.name}</span>
+        <span className="mt-1 block text-xs text-muted">Ref: {booking.id}</span>
+        <Badge tone={booking.checked_in_at ? "green" : booking.status === "confirmed" ? "green" : booking.status === "pending" ? "gold" : "neutral"}>{booking.checked_in_at ? "Checked in" : booking.status === "confirmed" ? "Confirmed" : booking.status === "pending" ? "Awaiting deposit verification" : booking.status.replace("_", " ")}</Badge>
         {booking.notes && <span className="mt-1 block text-xs text-muted">“{booking.notes}”</span>}
       </td>
       <td className={td}>
@@ -63,12 +70,16 @@ async function BookingRow({ booking }: { booking: Booking }) {
       </td>
       <td className={td}>{dateOnly.format(date)}</td>
       <td className={td}>
-        <ConfirmBookingForm id={booking.id} defaultAmount={Number(values.day_price)} />
+        <p className="mb-2 text-xs text-muted">Total {formatPrice(booking.total_amount)} · Deposit {booking.confirmed_at ? "verified" : "due"} {formatPrice(booking.deposit_amount)} · Balance {booking.checked_in_at ? "paid" : "due"} {formatPrice(booking.total_amount-booking.deposit_amount)}</p>
+        {booking.payment_reference && <p className="mb-3 break-words text-xs">Transfer reference: {booking.payment_reference}</p>}
+        {booking.status === "pending" ? <ConfirmBookingForm id={booking.id} defaultAmount={booking.deposit_amount} /> : booking.status === "confirmed" && !booking.checked_in_at ? booking.booking_date === lagosToday() ? <ConfirmBookingForm id={booking.id} defaultAmount={booking.total_amount-booking.deposit_amount} checkIn /> : <p className="text-xs text-muted">Check-in opens on the visit date.</p> : null}
       </td>
       <td className={`${td} text-right`}>
         <div className="flex flex-wrap justify-end gap-2">
-          <CancelBookingButton id={booking.id} name={booking.name} />
-          <NoShowButton id={booking.id} name={booking.name} />
+          {!booking.checked_in_at && ["pending","confirmed"].includes(booking.status) && <>
+            <CancelBookingButton id={booking.id} name={booking.name} />
+            {booking.booking_date <= lagosToday() && <NoShowButton id={booking.id} name={booking.name} />}
+          </>}
         </div>
       </td>
     </tr>
@@ -83,7 +94,7 @@ function BookingsTable({ bookings }: { bookings: Booking[] }) {
           <th className={th}>Guest</th>
           <th className={th}>Contact</th>
           <th className={th}>Visit date</th>
-          <th className={th}>Confirm payment</th>
+          <th className={th}>Payments & arrival</th>
           <th className={`${th} text-right`}>Other actions</th>
         </tr>
       </thead>
@@ -106,30 +117,29 @@ function statusOf(sub: Sub | undefined, today: string): { label: string; tone: "
 export default async function WorkspacePage() {
   await requireStaff(COMMERCE);
   const supabase = await createClient();
-  const today = new Date().toISOString().slice(0, 10);
-  const horizon = new Date();
-  horizon.setDate(horizon.getDate() + 14);
-  const horizonIso = horizon.toISOString().slice(0, 10);
+  const today = lagosToday();
 
-  const [{ data: memberRows }, { data: bookingRows }] = await Promise.all([
+  const [{ data: memberRows, error: memberError }, { data: bookingRows, error: bookingError }] = await Promise.all([
     supabase
       .from("workspace_members")
       .select("id, name, phone, email, notes, created_at, workspace_subscriptions(id, plan, amount, payment_method, start_date, end_date, status, notes, created_at)")
       .order("created_at", { ascending: false }),
     supabase
       .from("workspace_bookings")
-      .select("id, name, phone, email, booking_date, notes, created_at")
-      .eq("status", "pending")
-      .gte("booking_date", today)
-      .lte("booking_date", horizonIso)
-      .order("booking_date")
-      .order("created_at"),
+      .select("id, name, phone, email, booking_date, notes, created_at, status, total_amount, deposit_amount, payment_reference, checked_in_at, confirmed_at")
+      .order("booking_date", { ascending: false })
+      .order("created_at")
+      .limit(1000),
   ]);
 
+  if (memberError || bookingError) throw new Error("Couldn't load workspace data. Check that migration 0012 has been applied.");
   const members = (memberRows ?? []) as unknown as Member[];
-  const bookings = (bookingRows ?? []) as Booking[];
-  const bookingsToday = bookings.filter((b) => b.booking_date === today);
-  const bookingsUpcoming = bookings.filter((b) => b.booking_date > today);
+  const bookings = ((bookingRows ?? []) as Booking[]).sort((a,b) => a.booking_date.localeCompare(b.booking_date) || a.created_at.localeCompare(b.created_at));
+  const openBookings = bookings.filter((b) => ["pending","confirmed"].includes(b.status) && !b.checked_in_at);
+  const bookingsToday = openBookings.filter((b) => b.booking_date === today);
+  const bookingsUpcoming = openBookings.filter((b) => b.booking_date > today);
+  const overdue = openBookings.filter((b) => b.booking_date < today);
+  const history = bookings.filter((b) => !openBookings.includes(b)).slice(-50).reverse();
 
   for (const m of members) {
     m.workspace_subscriptions.sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
@@ -147,7 +157,7 @@ export default async function WorkspacePage() {
     <>
       <PageHeader
         title="Workspace"
-        description="Walk-in guests and their subscription payments. Record payments taken in person or by transfer."
+        description="Verify online deposits, then collect balances and check guests in. Walk-in payments are recorded below."
           actions={<LinkButton href="/admin/pages/workspace" icon="homepage">Edit workspace page</LinkButton>}
       />
 
@@ -173,7 +183,7 @@ export default async function WorkspacePage() {
       <div className="space-y-6">
         <Card
           title={`Today's bookings${bookingsToday.length ? ` (${bookingsToday.length})` : ""}`}
-          description="Day passes booked through the website for today. Confirm payment when the guest arrives."
+          description="Only confirmed deposits reserve a spot. Collect the remaining balance and check the guest in when they arrive."
         >
           {bookingsToday.length === 0 ? (
             <p className="text-sm text-muted">No bookings for today yet.</p>
@@ -183,10 +193,13 @@ export default async function WorkspacePage() {
         </Card>
 
         {bookingsUpcoming.length > 0 && (
-          <Card title={`Upcoming bookings (${bookingsUpcoming.length})`} description="Next 14 days, excluding today.">
+          <Card title={`Upcoming bookings (${bookingsUpcoming.length})`} description="Verify deposits now. Check guests in on their visit date.">
             <BookingsTable bookings={bookingsUpcoming} />
           </Card>
         )}
+
+        {overdue.length > 0 && <Card title={`Past dates needing action (${overdue.length})`} description="Mark missed visits as no-shows or cancel them. Deposit records are kept."><BookingsTable bookings={overdue} /></Card>}
+        {history.length > 0 && <Card title="Recent booking history" description="Checked-in, cancelled and no-show bookings."><BookingsTable bookings={history} /></Card>}
 
         <Card title="Add a walk-in guest" description="Capture the person first; record their payment next.">
           <AddMemberForm />

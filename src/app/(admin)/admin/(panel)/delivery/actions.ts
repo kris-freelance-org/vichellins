@@ -94,5 +94,6 @@ export async function updateBankAccount(_prev: ActionState, form: FormData): Pro
   if (error) return fail(friendlyError(error));
   revalidatePath("/admin/delivery");
   revalidatePath("/checkout");
+  revalidatePath("/workspace/book");
   return done("Bank account details saved.");
 }

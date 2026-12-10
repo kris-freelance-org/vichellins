@@ -33,7 +33,7 @@ const getCachedSitePage = unstable_cache(async (key: PageKey): Promise<PageConte
   const { url, anonKey } = supabaseEnv();
   const supabase = createSupabaseClient(url, anonKey, { auth: { persistSession: false } });
   return loadSitePage(supabase, key);
-}, ["public-site-page"], { tags: [SITE_CONTENT_TAG] });
+}, ["public-site-page-v2-deposits"], { tags: [SITE_CONTENT_TAG] });
 
 export const getSitePage = cache(async (key: PageKey): Promise<PageContent> => {
   if (!supabaseConfigured) return defaultPageContent(key);

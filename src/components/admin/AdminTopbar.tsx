@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/admin/auth";
 import { AdminIcon } from "./AdminIcon";
+import { NotificationBell } from "./NotificationBell";
 
 const labels: Record<string, string> = {
+  notifications: "Notifications", settings: "Store settings",
   pages: "Pages",
   orders: "Orders", products: "Products", inventory: "Inventory", discounts: "Discounts",
   categories: "Categories & specs", brands: "Brands", homepage: "Homepage", workspace: "Workspace",
@@ -39,6 +41,7 @@ export function AdminTopbar({ name, role }: { name: string; role: Role }) {
         <input id="admin-global-q" name="q" type="search" placeholder={contextualSearch.placeholder} />
         <button type="submit" aria-label="Search" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-marine-50 hover:text-marine-700"><AdminIcon name="arrow" className="h-4 w-4" /></button>
       </form>}
+      {role !== "editor" && <NotificationBell />}
       <Link href="/admin/account" className="admin-profile" aria-label={`Account for ${name}`}>
         <span className="admin-avatar" aria-hidden="true">{initials || "VN"}</span>
         <span className="hidden min-w-0 xl:block"><span className="block max-w-36 truncate text-xs font-semibold text-foreground">{name}</span><span className="mt-0.5 block text-[11px] capitalize text-muted">{role}</span></span>

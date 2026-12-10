@@ -60,7 +60,13 @@ Things worth knowing:
 - `src/lib/config.ts` holds store details, delivery zones and policy values. **Fees, return window and business hours are placeholders** the client must confirm.
 - `supabase/migrations` holds the schema, row-level security and database functions. Customers create orders only through `place_order`, which prices the order from the database and locks stock rows. Staff change stock and order status only through `adjust_stock` and `set_order_status`.
 - `supabase/local-stack` is the Docker setup behind `npm run stack:up`.
-- `SUPABASE_SERVICE_ROLE_KEY` is used in one file (`src/lib/supabase/service.ts`) and only for owner-only staff actions.
+- `SUPABASE_SERVICE_ROLE_KEY` is used by owner-only staff actions and the server-only WhatsApp notification worker.
+
+## Social links, workspace deposits and notifications
+
+Apply `supabase/migrations/0012_booking_deposits_notifications.sql` before deploying. **Store settings** now manages footer social links, the online day-pass deposit percentage (default 50%) and the private admin WhatsApp recipient. Staff verify the deposit to confirm a booking, then collect the balance and check the guest in on their visit date. Walk-in guest and payment recording are unchanged. **Notifications** contains the shared staff inbox and WhatsApp message statuses.
+
+Automatic WhatsApp sending needs a WhatsApp Business Cloud API account, server credentials, approved templates and a scheduled queue worker. See [WhatsApp notification setup](docs/whatsapp-notifications.md) for the environment variables, exact template parameter order and worker endpoint. The feature does not automatically verify bank transfers; staff verify them against bank records.
 
 ## Tests
 

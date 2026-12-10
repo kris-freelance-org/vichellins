@@ -4,13 +4,9 @@ import { store, whatsappUrl } from "@/lib/config";
 import { getStoreContact } from "@/lib/store-contact";
 import { Logo } from "./Logo";
 import { Icon } from "./Icon";
-
-const socials = [
-  { label: "Instagram", url: store.social.instagram },
-  { label: "TikTok", url: store.social.tiktok },
-  { label: "X", url: store.social.x },
-  { label: "Facebook", url: store.social.facebook },
-].filter((s): s is { label: string; url: string } => Boolean(s.url));
+import { getStoreSocial } from "@/lib/store-social";
+import { SOCIAL_PLATFORMS } from "@/lib/social-links";
+import { SocialIcon } from "./SocialIcon";
 
 const helpColumn = {
   title: "Help",
@@ -32,7 +28,8 @@ const companyColumn = {
 };
 
 export async function Footer() {
-  const [topCategories, contact] = await Promise.all([getNavCategories(), getStoreContact()]);
+  const [topCategories, contact, social] = await Promise.all([getNavCategories(), getStoreContact(), getStoreSocial()]);
+  const socials = SOCIAL_PLATFORMS.filter(({ key }) => social[key]);
   const columns = [
     {
       title: "Shop",
@@ -78,8 +75,8 @@ export async function Footer() {
             <ul className="mt-5 flex flex-wrap gap-2">
               {socials.map((s) => (
                 <li key={s.label}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full border border-line px-4 text-xs font-medium text-marine-900 hover:border-marine-700">
-                    {s.label}
+                  <a href={social[s.key]} aria-label={`Follow Vichellins Nation on ${s.label}`} title={s.label} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-marine-900 transition-colors hover:border-marine-700 hover:bg-marine-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marine-700">
+                    <SocialIcon name={s.key} />
                   </a>
                 </li>
               ))}

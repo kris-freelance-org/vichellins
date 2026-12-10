@@ -42,7 +42,7 @@ export default async function DeliverySettingsPage() {
           <PaymentDefaultsForm cod={methods.cod ?? true} transfer={methods.transfer ?? true} />
         </Card>
 
-        <Card title="Bank account details" description="Only used when a shopper chooses bank transfer.">
+        <Card title="Bank account details" description="Shown for checkout transfers and workspace booking deposits.">
           <BankAccountForm
             bankName={bank.bank_name ?? ""}
             accountName={bank.account_name ?? ""}

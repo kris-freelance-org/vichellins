@@ -14,6 +14,7 @@ const commerce: Role[] = ["owner", "staff"];
 const groups: { title: string; items: Item[] }[] = [
   { title: "Overview", items: [
     { href: "/admin", label: "Dashboard", icon: "overview", roles: all },
+    { href: "/admin/notifications", label: "Notifications", icon: "orders", roles: commerce },
     { href: "/admin/analytics", label: "Analytics", icon: "analytics", roles: commerce },
   ] },
   { title: "Commerce", items: [

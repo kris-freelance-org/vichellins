@@ -2,8 +2,8 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * Service-role client: bypasses row level security. Only for the owner-gated
- * staff account actions. Never import this from a client component.
+ * Service-role client: bypasses row level security. Used by owner-gated staff
+ * account actions and the server-only notification worker. Never import into clients.
  */
 export function createServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

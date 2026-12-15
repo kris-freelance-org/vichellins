@@ -5,7 +5,7 @@ import { getStoreContact } from "@/lib/store-contact";
 import { CartBadge } from "./CartBadge";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
-import { DesktopNav, MobileNavLinks } from "./NavLinks";
+import { DesktopNav, MobileNavLinks, MobileNavTabs } from "./NavLinks";
 import { MobileMenu } from "./MobileMenu";
 
 function SearchForm({ className = "", id = "site-search" }: { className?: string; id?: string }) {
@@ -54,6 +54,7 @@ export async function Header() {
           </div>
         </div>
         <div className="store-container pb-3 md:hidden"><SearchForm id="mobile-site-search" /></div>
+        <MobileNavTabs />
         <div className="hidden border-t border-line lg:block">
           <div className="store-container flex min-h-13 items-center justify-between gap-6">
             <DesktopNav />

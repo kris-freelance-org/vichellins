@@ -56,3 +56,24 @@ export function MobileNavLinks() {
     </ul>
   );
 }
+
+export function MobileNavTabs() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Main" className="lg:hidden border-t border-line">
+      <ul className="store-container flex items-center gap-1 overflow-x-auto">
+        {nav.map((item) => (
+          <li key={item.href} className="shrink-0">
+            <Link
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              className="inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-xs font-medium text-muted transition-colors hover:text-marine-700 aria-[current=page]:border-marine-700 aria-[current=page]:text-marine-700"
+            >
+              {item.label}<PendingHint />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

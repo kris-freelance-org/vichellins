@@ -10,7 +10,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     return (
       <main className="flex min-h-dvh flex-1 items-center justify-center bg-black px-6 py-12 text-center text-white">
         <h1 className="max-w-3xl break-words text-2xl font-semibold sm:text-4xl">
-          this customer refused to pay
+          temporarily unavailable
         </h1>
       </main>
     );

@@ -2,7 +2,20 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 
+// Set to false to restore the storefront after this temporary cover is removed.
+const TEMPORARY_COVER_ENABLED = true;
+
 export default function SiteLayout({ children }: LayoutProps<"/">) {
+  if (TEMPORARY_COVER_ENABLED) {
+    return (
+      <main className="flex min-h-dvh flex-1 items-center justify-center bg-black px-6 py-12 text-center text-white">
+        <h1 className="max-w-3xl break-words text-2xl font-semibold sm:text-4xl">
+          this customer refused to pay
+        </h1>
+      </main>
+    );
+  }
+
   return (
     <>
       <a
